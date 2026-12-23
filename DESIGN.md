@@ -17,16 +17,17 @@ usable as ordinary utility classes (`bg-brand`, `text-muted-foreground`,
 
 | Token | Role | Light | Dark |
 |---|---|---|---|
-| `background` | Page background | `oklch(98.5% 0.004 150)` | `oklch(17% 0.01 150)` |
+| `background` | Page background | `oklch(98.5% 0.004 150)` | `oklch(15% 0.014 152)` |
 | `foreground` | Body text | `oklch(19% 0.012 150)` | `oklch(95% 0.006 150)` |
-| `surface` | Cards, table rows | `oklch(100% 0 0)` | `oklch(21% 0.012 150)` |
-| `surface-secondary` | Nav bar, table headers | `oklch(96.5% 0.008 150)` | `oklch(24.5% 0.014 150)` |
-| `border` | Hairline borders/dividers | `oklch(89% 0.008 150)` | `oklch(32% 0.016 150)` |
-| `muted-foreground` | Secondary text | `oklch(48% 0.014 150)` | `oklch(68% 0.012 150)` |
+| `surface` | Cards, table rows | `oklch(100% 0 0)` | `oklch(18.5% 0.011 150)` |
+| `surface-secondary` | Table headers | `oklch(96.5% 0.008 150)` | `oklch(22% 0.013 150)` |
+| `border` | Hairline borders/dividers | `oklch(89% 0.008 150)` | `oklch(95% 0.02 150 / 0.11)` |
+| `muted-foreground` | Secondary text | `oklch(48% 0.014 150)` | `oklch(75% 0.018 150)` |
+| `faint` | Context lines, control underlines | `oklch(80% 0.014 150)` | `oklch(95% 0.02 150 / 0.27)` |
 | `brand` | Primary buttons, active nav | `oklch(46% 0.15 150)` | `oklch(52% 0.16 150)` |
 | `brand-strong` | Hover/pressed | `oklch(40% 0.14 150)` | `oklch(58% 0.15 150)` |
 | `brand-subtle` | Tinted highlight backgrounds | `oklch(93% 0.045 150)` | `oklch(28% 0.06 150)` |
-| `brand-text` | Green text/icons on a plain surface | `oklch(38% 0.14 150)` | `oklch(72% 0.14 150)` |
+| `brand-text` | Green text/icons on a plain surface | `oklch(38% 0.14 150)` | `oklch(77% 0.17 150)` |
 | `brand-foreground` | Text on a solid brand background | `oklch(99% 0.004 150)` | `oklch(99% 0.004 150)` |
 
 Semantic states (`success`/`danger`/`warning`/`info`, each with a `-subtle`
@@ -35,6 +36,11 @@ aliased to `brand-text` since "won"/positive profit and the brand color are
 the same idea in this app. `danger` is a warm red (hue 25), `warning` an
 amber (hue 70-75), `info` a cool blue (hue 235-240), each tuned to the same
 lightness/chroma relationship as brand across themes.
+
+In dark mode, faint pitch markings sit behind every page on a black to dark
+green gradient (`body::before` in `globals.css`): `public/pitch.svg` for tall
+screens, `public/pitch-wide.svg` for wide ones. Keep the lines faint, since
+text and the season graph sit directly on top. Light mode stays plain.
 
 ## Typography
 
@@ -54,12 +60,16 @@ No display font. Weight and size carry hierarchy, not a second typeface.
   (sync results) — reserves the strongest color for the one action that
   matters most on a given screen.
 - **Cards/tables**: `bg-surface` on `bg-background`, `border-border`
-  hairlines, `bg-surface-secondary` for header rows/nav — no nested cards.
-- **Charts** (Recharts): categorical palette anchored by brand green first,
-  then harmonized OKLCH hues at matched lightness/chroma (see
-  `src/components/summary/chartColors.ts`); grid lines, axis ticks, and
-  tooltip chrome all pull from the same CSS custom properties so charts
-  stay in sync with light/dark theme automatically.
+  hairlines, `bg-surface-secondary` for header rows — no nested cards. The nav bar is flat
+  `bg-background` with an underlined active tab.
+- **Season graph** (`SeasonGraph`, hand-drawn SVG): readings sit above the
+  plot and update as you drag, never in a tooltip over the lines. One player
+  is green above £0 and red below, with everyone else in `faint`. Comparing
+  shows up to four players in `--player-1` to `--player-4`, which avoid green
+  and red because those mean up and down. That set was checked for
+  colour-blind separation, so change it as a set.
+- **Standings and gameweek bets**: open rows with hairlines, not cards. Tap a
+  player for their other stats; several can be open at once.
 
 ## Motion
 

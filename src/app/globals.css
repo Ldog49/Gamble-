@@ -8,6 +8,15 @@
   --surface-secondary: oklch(96.5% 0.008 150);
   --border: oklch(89% 0.008 150);
   --muted-foreground: oklch(48% 0.014 150);
+  /* Context lines and control underlines: quieter than text, stronger than borders */
+  --faint: oklch(80% 0.014 150);
+
+  /* Players compared on the season graph. No green or red: those mean up/down.
+     Checked for colour-blind separation, so change them as a set. */
+  --player-1: #257de0;
+  --player-2: #d98a00;
+  --player-3: #b0359a;
+  --player-4: var(--foreground);
 
   /* Brand: pitch green, doubles as the "profit" color */
   --brand: oklch(46% 0.15 150);
@@ -34,6 +43,7 @@
   --color-surface-secondary: var(--surface-secondary);
   --color-border: var(--border);
   --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
 
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
@@ -56,17 +66,23 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(17% 0.01 150);
+    --background: oklch(15% 0.014 152);
     --foreground: oklch(95% 0.006 150);
-    --surface: oklch(21% 0.012 150);
-    --surface-secondary: oklch(24.5% 0.014 150);
-    --border: oklch(32% 0.016 150);
-    --muted-foreground: oklch(68% 0.012 150);
+    --surface: oklch(18.5% 0.011 150);
+    --surface-secondary: oklch(22% 0.013 150);
+    /* See-through, so they hold up on both the pitch background and cards */
+    --border: oklch(95% 0.02 150 / 0.11);
+    --muted-foreground: oklch(75% 0.018 150);
+    --faint: oklch(95% 0.02 150 / 0.27);
+
+    --player-1: #338ced;
+    --player-2: #d28e05;
+    --player-3: #e24d8b;
 
     --brand: oklch(52% 0.16 150);
     --brand-strong: oklch(58% 0.15 150);
     --brand-subtle: oklch(28% 0.06 150);
-    --brand-text: oklch(72% 0.14 150);
+    --brand-text: oklch(77% 0.17 150);
     --brand-foreground: oklch(99% 0.004 150);
 
     --success: var(--brand-text);
@@ -80,8 +96,38 @@
   }
 }
 
+/* The open list of a see-through select still needs its own background */
+option {
+  background: var(--surface);
+  color: var(--foreground);
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Faint pitch markings behind every page, dark mode only. A fixed layer rather
+   than background-attachment: fixed, which iOS Safari ignores; lvh stops it
+   jumping when the phone's address bar hides. */
+@media (prefers-color-scheme: dark) {
+  body::before {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: 100lvh;
+    background:
+      url("/pitch.svg") center / cover no-repeat,
+      linear-gradient(180deg, oklch(15% 0.014 152) 10%, oklch(22% 0.042 153));
+  }
+
+  @media (min-aspect-ratio: 1) {
+    body::before {
+      background-image:
+        url("/pitch-wide.svg"),
+        linear-gradient(180deg, oklch(15% 0.014 152) 10%, oklch(22% 0.042 153));
+    }
+  }
 }

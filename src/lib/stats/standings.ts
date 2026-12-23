@@ -1,6 +1,14 @@
+import type { Bet } from "@prisma/client";
+import { teamCandidateStrings } from "@/lib/footballData/teamNameMatch";
 import { classifySide } from "@/lib/grading/matchers/matchResult";
 import { computeProfit, MISSED_BET_PENALTY } from "./aggregate";
 import type { BetWithUser } from "./aggregate";
+
+export interface FavouriteTeams {
+  /** More than one when teams are tied. */
+  names: string[];
+  timesBacked: number;
+}
 
 export interface StandingsRow {
   userName: string;
@@ -12,6 +20,37 @@ export interface StandingsRow {
   away: number;
   draw: number;
   roi: number | null; // percentage
+  favourite: FavouriteTeams | null;
+}
+
+/**
+ * The team(s) someone has backed to win most often. Draws don't count, and
+ * nor does a team backed only once: that's a pick, not a favourite.
+ */
+export function favouriteTeams(
+  bets: Pick<Bet, "betType" | "selection" | "homeTeam" | "awayTeam">[]
+): FavouriteTeams | null {
+  const backed = new Map<string, { name: string; times: number }>();
+  for (const bet of bets) {
+    if (bet.betType !== "MATCH_RESULT") continue;
+    const side = classifySide(bet.selection, bet.homeTeam, bet.awayTeam);
+    if (side !== "home" && side !== "away") continue;
+    const name = side === "home" ? bet.homeTeam : bet.awayTeam;
+    // Slips spell clubs differently ("Man Utd", "Man United"), so count by canonical name
+    const [key] = teamCandidateStrings(name);
+    const entry = backed.get(key) ?? { name, times: 0 };
+    entry.times++;
+    backed.set(key, entry);
+  }
+
+  const timesBacked = Math.max(0, ...Array.from(backed.values(), (team) => team.times));
+  if (timesBacked < 2) return null;
+  return {
+    names: Array.from(backed.values())
+      .filter((team) => team.times === timesBacked)
+      .map((team) => team.name),
+    timesBacked,
+  };
 }
 
 /**
@@ -77,6 +116,7 @@ export function aggregateStandings(
       away,
       draw,
       roi: totalStaked > 0 ? (runningProfit / totalStaked) * 100 : null,
+      favourite: favouriteTeams(userBets),
     };
   });
 

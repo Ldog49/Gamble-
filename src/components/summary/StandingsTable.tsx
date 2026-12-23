@@ -1,77 +1,96 @@
+"use client";
+
+import { useState } from "react";
 import type { StandingsRow } from "@/lib/stats/standings";
 import { formatMoney, profitClass } from "@/lib/format";
 
 const RANK_MEDALS = ["🥇", "🥈", "🥉"];
 
+function formatFavourite(favourite: StandingsRow["favourite"]): string {
+  if (!favourite) return "None yet";
+  const { names, timesBacked } = favourite;
+  return `${names.join(", ")} (${timesBacked} times${names.length > 1 ? " each" : ""})`;
+}
+
 function formatRoi(roi: number | null): string {
-  if (roi == null) return "—";
-  const sign = roi > 0 ? "+" : "";
-  return `${sign}${roi.toFixed(0)}%`;
+  if (roi == null) return "n/a";
+  return `${roi > 0 ? "+" : ""}${roi.toFixed(0)}%`;
 }
 
 export default function StandingsTable({
   rows,
   throughGameweek,
+  toPlay,
+  currentUserName,
 }: {
   rows: StandingsRow[];
-  throughGameweek: number | null;
+  throughGameweek: number;
+  /** Bets in the latest gameweek still waiting on a result. */
+  toPlay: number;
+  currentUserName: string | null;
 }) {
+  const [open, setOpen] = useState<string[]>([]);
+  const toggle = (name: string) =>
+    setOpen(open.includes(name) ? open.filter((n) => n !== name) : [...open, name]);
+
   return (
-    <div className="overflow-hidden rounded-2xl border-2 border-brand/30 bg-surface shadow-sm">
-      <div className="flex items-baseline justify-between gap-2 border-b border-border bg-brand-subtle px-4 py-3">
-        <h2 className="text-base font-bold tracking-tight">Season Standings</h2>
-        {throughGameweek != null && (
-          <span className="text-xs font-medium text-muted-foreground">
-            through GW {throughGameweek}
-          </span>
-        )}
+    <section>
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 className="text-xl font-bold tracking-tight">Season standings</h1>
+        <span className="text-sm text-muted-foreground">
+          GW {throughGameweek}
+          {toPlay > 0 && `, ${toPlay} to play`}
+        </span>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-sm">
-          <thead className="bg-surface-secondary text-left text-xs uppercase tracking-wide text-muted-foreground">
-            <tr>
-              <th className="px-3 py-2">#</th>
-              <th className="px-3 py-2">Player</th>
-              <th className="px-3 py-2 text-right">Profit</th>
-              <th className="px-3 py-2 text-right">Wins</th>
-              <th className="px-3 py-2 text-right">Avg odds</th>
-              <th className="px-3 py-2 text-center" title="Home wins picked">
-                H
-              </th>
-              <th className="px-3 py-2 text-center" title="Away wins picked">
-                A
-              </th>
-              <th className="px-3 py-2 text-center" title="Draws picked">
-                D
-              </th>
-              <th className="px-3 py-2 text-right">ROI</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {rows.map((row, i) => (
-              <tr key={row.userName} className={i === 0 ? "bg-brand-subtle/40" : "bg-surface"}>
-                <td className="px-3 py-2.5 font-semibold text-muted-foreground">
-                  {i === rows.length - 1 && rows.length > 3 ? "👟" : RANK_MEDALS[i] ?? i + 1}
-                </td>
-                <td className="px-3 py-2.5 font-semibold">{row.userName}</td>
-                <td className={`px-3 py-2.5 text-right font-bold ${profitClass(row.runningProfit)}`}>
+      <ol className="mt-2 divide-y divide-border">
+        {rows.map((row, i) => {
+          const expanded = open.includes(row.userName);
+          const stats = [
+            ["wins", row.winCount],
+            ["ROI", formatRoi(row.roi)],
+            ["avg odds", row.avgOdds?.toFixed(2) ?? "n/a"],
+            ["H / A / D", `${row.home} / ${row.away} / ${row.draw}`],
+          ];
+          return (
+            <li key={row.userName}>
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => toggle(row.userName)}
+                className="grid min-h-11 w-full cursor-pointer grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-2 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-brand-text"
+              >
+                <span className="text-center text-sm font-semibold text-muted-foreground">
+                  {i === rows.length - 1 && rows.length > 3 ? "👟" : (RANK_MEDALS[i] ?? i + 1)}
+                </span>
+                <span
+                  className={`leading-tight ${row.userName === currentUserName ? "font-bold" : "font-medium"}`}
+                >
+                  {row.userName}
+                </span>
+                <span className={`font-semibold tabular-nums ${profitClass(row.runningProfit)}`}>
                   {formatMoney(row.runningProfit)}
-                </td>
-                <td className="px-3 py-2.5 text-right">{row.winCount}</td>
-                <td className="px-3 py-2.5 text-right">
-                  {row.avgOdds != null ? row.avgOdds.toFixed(2) : "—"}
-                </td>
-                <td className="px-3 py-2.5 text-center text-muted-foreground">{row.home}</td>
-                <td className="px-3 py-2.5 text-center text-muted-foreground">{row.away}</td>
-                <td className="px-3 py-2.5 text-center text-muted-foreground">{row.draw}</td>
-                <td className={`px-3 py-2.5 text-right font-semibold ${profitClass(row.roi)}`}>
-                  {formatRoi(row.roi)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+                </span>
+              </button>
+              {expanded && (
+                <dl className="grid grid-cols-4 gap-x-2 gap-y-3 pb-4 pl-9">
+                  {stats.map(([label, value]) => (
+                    <div key={label} className="flex flex-col-reverse justify-end">
+                      <dt className="text-xs text-muted-foreground">{label}</dt>
+                      <dd className="text-[0.9375rem] font-semibold whitespace-nowrap">{value}</dd>
+                    </div>
+                  ))}
+                  <div className="col-span-4 flex flex-col-reverse">
+                    <dt className="text-xs text-muted-foreground">favourite team to back</dt>
+                    <dd className="text-[0.9375rem] font-semibold">
+                      {formatFavourite(row.favourite)}
+                    </dd>
+                  </div>
+                </dl>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }

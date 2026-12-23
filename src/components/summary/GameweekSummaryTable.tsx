@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { SummaryResponse } from "@/types";
+import type { SummaryResponse, UserProfitCell } from "@/types";
 import { formatMoney, profitClass } from "@/lib/format";
+import PlainSelect from "./PlainSelect";
 
 export interface BetDetail {
   gameweek: number | null;
@@ -14,6 +15,13 @@ export interface BetDetail {
   potentialReturn: number;
 }
 
+function returnText(cell: UserProfitCell, potentialReturn: number): string {
+  const stake = `£${cell.stake.toFixed(Number.isInteger(cell.stake) ? 0 : 2)} on`;
+  if (cell.profit == null) return `${stake}, could pay £${potentialReturn.toFixed(2)}`;
+  if (cell.return > 0) return `${stake}, paid £${cell.return.toFixed(2)}`;
+  return `${stake}, would have paid £${potentialReturn.toFixed(2)}`;
+}
+
 export default function GameweekSummaryTable({
   summary,
   betDetails,
@@ -21,102 +29,71 @@ export default function GameweekSummaryTable({
   summary: SummaryResponse;
   betDetails: BetDetail[];
 }) {
-  const cumulativeByGw = new Map(
-    summary.cumulativeByGameweek.map((row) => [row.gameweek, row])
+  const last = summary.byGameweek.length - 1;
+  const [selected, setSelected] = useState(last);
+  const week = summary.byGameweek[selected];
+  const season = summary.cumulativeByGameweek[selected];
+  const detailByUser = new Map(
+    betDetails.filter((d) => d.gameweek === week.gameweek).map((d) => [d.userName, d])
   );
-  const detailByGwUser = new Map(
-    betDetails.map((d) => [`${d.gameweek}-${d.userName}`, d])
-  );
-
-  const gameweeks = summary.byGameweek.map((gw) => gw.gameweek);
-  const [selected, setSelected] = useState<number>(gameweeks[gameweeks.length - 1]);
-  const rows = summary.byGameweek.filter((gw) => gw.gameweek === selected);
+  const users = [...summary.users].sort((a, b) => (season[b] ?? 0) - (season[a] ?? 0));
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border">
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-surface-secondary px-3 py-2">
-        <h2 className="text-sm font-semibold text-muted-foreground">Gameweek breakdown</h2>
-        <label className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground">Viewing</span>
-          <select
-            value={selected}
-            onChange={(e) => setSelected(Number(e.target.value))}
-            className="rounded-lg border border-border bg-surface px-2 py-1 text-sm"
-          >
-            {[...gameweeks].reverse().map((gw) => (
-              <option key={gw} value={gw}>
-                GW {gw}
+    <section>
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold tracking-tight">Gameweek bets</h2>
+        <PlainSelect
+          aria-label="Gameweek"
+          value={selected}
+          onChange={(e) => setSelected(Number(e.target.value))}
+        >
+          {summary.byGameweek
+            .map((gw, i) => (
+              <option key={gw.gameweek} value={i}>
+                GW {gw.gameweek}
               </option>
-            ))}
-          </select>
-        </label>
+            ))
+            .reverse()}
+        </PlainSelect>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-surface-secondary text-left text-xs uppercase tracking-wide text-muted-foreground">
-            <tr>
-              <th className="px-3 py-2">User</th>
-              <th className="px-3 py-2">Home</th>
-              <th className="px-3 py-2">Away</th>
-              <th className="px-3 py-2">Bet</th>
-              <th className="px-3 py-2 text-right">Odds</th>
-              <th className="px-3 py-2 text-right">Stake</th>
-              <th className="px-3 py-2 text-right">Potential Return</th>
-              <th className="px-3 py-2 text-right">Return</th>
-              <th className="px-3 py-2 text-right">Profit</th>
-              <th className="px-3 py-2 text-right">Cumulative</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {rows.flatMap((gw) =>
-              summary.users.map((user) => {
-                const cell = gw.perUser[user];
-                const cumulative = cumulativeByGw.get(gw.gameweek)?.[user] ?? null;
-                const detail = detailByGwUser.get(`${gw.gameweek}-${user}`);
-                return (
-                  <tr
-                    key={`${gw.gameweek}-${user}`}
-                    className={cell.missed ? "bg-danger-subtle" : "bg-surface"}
-                  >
-                    <td className="px-3 py-2 font-medium">{user}</td>
-                    <td className="px-3 py-2 text-muted-foreground">
-                      {detail?.homeTeam ?? "—"}
-                    </td>
-                    <td className="px-3 py-2 text-muted-foreground">
-                      {detail?.awayTeam ?? "—"}
-                    </td>
-                    <td className="px-3 py-2">
-                      {cell.missed ? (
-                        <span className="font-medium text-danger">No bet placed</span>
-                      ) : (
-                        (detail?.selection ?? "—")
-                      )}
-                    </td>
-                    <td className="px-3 py-2 text-right">
-                      {detail ? detail.odds.toFixed(2) : "—"}
-                    </td>
-                    <td className="px-3 py-2 text-right">
-                      {cell.stake ? `£${cell.stake.toFixed(2)}` : "—"}
-                    </td>
-                    <td className="px-3 py-2 text-right">
-                      {detail ? `£${detail.potentialReturn.toFixed(2)}` : "—"}
-                    </td>
-                    <td className="px-3 py-2 text-right">
-                      {cell.return ? `£${cell.return.toFixed(2)}` : "—"}
-                    </td>
-                    <td className={`px-3 py-2 text-right font-medium ${profitClass(cell.profit)}`}>
-                      {formatMoney(cell.profit)}
-                    </td>
-                    <td className={`px-3 py-2 text-right ${profitClass(cumulative)}`}>
-                      {formatMoney(cumulative)}
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+      <ul className="lg:grid lg:grid-cols-2 lg:gap-x-12">
+        {users.map((user) => {
+          const cell = week.perUser[user];
+          const bet = detailByUser.get(user);
+          return (
+            <li key={user} className="flex justify-between gap-3 border-t border-border py-3">
+              <div className="min-w-0">
+                <p className="font-semibold">{user}</p>
+                <div className="text-sm text-muted-foreground">
+                  {bet ? (
+                    <>
+                      <p>
+                        {bet.selection} at {bet.odds.toFixed(2)}
+                      </p>
+                      <p>
+                        {bet.homeTeam} v {bet.awayTeam}
+                      </p>
+                      <p>{returnText(cell, bet.potentialReturn)}</p>
+                    </>
+                  ) : (
+                    <p className={cell.missed ? "text-danger" : ""}>
+                      {cell.missed ? "No bet placed" : "No bet yet"}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="shrink-0 text-right tabular-nums">
+                <p className={`font-semibold ${cell.profit == null ? "text-muted-foreground" : profitClass(cell.profit)}`}>
+                  {cell.profit != null ? formatMoney(cell.profit) : bet ? "to play" : ""}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  season {season[user] == null ? "£0.00" : formatMoney(season[user])}
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
