@@ -25,7 +25,7 @@ export default function SyncResultsButton() {
         router.refresh();
       }
     } catch {
-      setMessage("Sync failed — check your connection.");
+      setMessage("Sync failed. Check your connection.");
     } finally {
       setBusy(false);
     }
@@ -36,7 +36,7 @@ export default function SyncResultsButton() {
       <button
         onClick={sync}
         disabled={busy}
-        className="rounded-lg border border-brand px-3 py-1.5 text-sm font-medium whitespace-nowrap text-brand-text transition hover:bg-brand-subtle disabled:opacity-50"
+        className="min-h-11 cursor-pointer rounded-lg border border-faint px-3.5 text-sm font-medium whitespace-nowrap text-brand-text transition hover:bg-surface-secondary disabled:opacity-50"
       >
         {busy ? "Syncing…" : "Sync results"}
       </button>

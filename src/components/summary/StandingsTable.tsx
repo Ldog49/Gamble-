@@ -20,13 +20,10 @@ function formatRoi(roi: number | null): string {
 export default function StandingsTable({
   rows,
   throughGameweek,
-  toPlay,
   currentUserName,
 }: {
   rows: StandingsRow[];
   throughGameweek: number;
-  /** Bets in the latest gameweek still waiting on a result. */
-  toPlay: number;
   currentUserName: string | null;
 }) {
   const [open, setOpen] = useState<string[]>([]);
@@ -39,7 +36,6 @@ export default function StandingsTable({
         <h1 className="text-xl font-bold tracking-tight">Season standings</h1>
         <span className="text-sm text-muted-foreground">
           GW {throughGameweek}
-          {toPlay > 0 && `, ${toPlay} to play`}
         </span>
       </div>
       <ol className="mt-2 divide-y divide-border">

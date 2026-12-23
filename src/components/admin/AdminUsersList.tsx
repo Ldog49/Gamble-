@@ -33,28 +33,28 @@ export default function AdminUsersList({ users: initialUsers }: { users: UserOpt
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div>
       {error && (
-        <p className="rounded-lg bg-danger-subtle px-3 py-2 text-sm text-danger">{error}</p>
+        <p className="mb-3 rounded-lg bg-danger-subtle px-3 py-2 text-sm text-danger">{error}</p>
       )}
       {users.map((user) => (
         <div
           key={user.id}
-          className="flex items-center justify-between rounded-xl border border-border bg-surface px-3 py-2"
+          className="flex min-h-12 items-center justify-between gap-3 border-t border-border"
         >
-          <span className="font-medium">{user.name}</span>
+          <span className="min-w-0 font-medium">{user.name}</span>
           {confirmingId === user.id ? (
-            <div className="flex gap-2">
+            <div className="flex shrink-0 gap-3">
               <button
                 onClick={() => handleDelete(user.id)}
                 disabled={busyId === user.id}
-                className="rounded-lg border border-danger/40 bg-danger-subtle px-3 py-1.5 text-sm font-medium text-danger disabled:opacity-50"
+                className="min-h-11 cursor-pointer rounded-lg bg-danger-subtle px-3.5 text-sm font-medium text-danger disabled:opacity-50"
               >
                 Confirm delete
               </button>
               <button
                 onClick={() => setConfirmingId(null)}
-                className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium"
+                className="min-h-11 cursor-pointer px-1 text-sm font-medium text-muted-foreground transition hover:text-foreground"
               >
                 Cancel
               </button>
@@ -62,7 +62,7 @@ export default function AdminUsersList({ users: initialUsers }: { users: UserOpt
           ) : (
             <button
               onClick={() => setConfirmingId(user.id)}
-              className="rounded-lg border border-danger/40 px-3 py-1.5 text-sm font-medium text-danger transition hover:bg-danger-subtle"
+              className="min-h-11 cursor-pointer px-1 text-sm font-medium text-danger transition hover:underline underline-offset-4"
             >
               Delete
             </button>

@@ -16,9 +16,6 @@ export default function SummaryView({
   currentUserName: string | null;
 }) {
   const latest = summary.byGameweek[summary.byGameweek.length - 1];
-  const toPlay = betDetails.filter(
-    (bet) => bet.gameweek === latest.gameweek && latest.perUser[bet.userName]?.profit == null
-  ).length;
 
   return (
     <div className="flex flex-col gap-9 pt-2">
@@ -26,7 +23,6 @@ export default function SummaryView({
         <StandingsTable
           rows={standings}
           throughGameweek={latest.gameweek}
-          toPlay={toPlay}
           currentUserName={currentUserName}
         />
         <SeasonGraph

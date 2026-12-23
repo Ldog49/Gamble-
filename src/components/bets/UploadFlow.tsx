@@ -131,14 +131,14 @@ export default function UploadFlow({ userName }: { userName: string }) {
 
   if (step === "insulted" && insult) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-xl border border-danger/30 bg-danger-subtle p-6 text-center">
-        <span aria-hidden className="text-4xl">
+      <div className="flex flex-col items-center gap-5 px-2 pt-16 text-center">
+        <span aria-hidden className="text-5xl">
           🤡
         </span>
-        <p className="text-lg font-semibold text-foreground">{insult}</p>
+        <p className="max-w-md text-xl font-bold tracking-tight text-balance">{insult}</p>
         <button
           onClick={handleContinue}
-          className="rounded-xl bg-brand px-6 py-3 text-sm font-medium text-brand-foreground transition hover:bg-brand-strong"
+          className="cursor-pointer rounded-lg bg-brand px-6 py-3 text-sm font-medium text-brand-foreground transition hover:bg-brand-strong"
         >
           Fine, whatever
         </button>
@@ -147,8 +147,8 @@ export default function UploadFlow({ userName }: { userName: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-lg font-semibold">Upload a bet slip</h1>
+    <div className="flex flex-col gap-5 pt-2">
+      <h1 className="text-xl font-bold tracking-tight">Upload a bet slip</h1>
 
       {error && (
         <p className="rounded-lg bg-danger-subtle px-3 py-2 text-sm text-danger">{error}</p>

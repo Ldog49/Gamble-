@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { BET_TYPES, BET_TYPE_LABELS, type BetType, type ParsedSlip } from "@/types";
 import { parseOddsInput } from "@/lib/odds";
+import PlainSelect from "@/components/summary/PlainSelect";
 
 export interface BetFormValues {
   betType: BetType;
@@ -41,11 +42,11 @@ export function betFormValuesFromExtraction(extraction: ParsedSlip | null): BetF
 }
 
 const inputClass =
-  "w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-brand";
+  "w-full min-h-11 rounded-none border-b border-faint bg-transparent text-base outline-none placeholder:text-muted-foreground/70 focus:border-brand-text";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="flex flex-col gap-1 text-sm">
+    <label className="flex min-w-0 flex-col text-sm">
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       {children}
     </label>
@@ -99,7 +100,7 @@ export default function BetConfirmForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {parseWarning && (
         <p className="rounded-lg bg-warning-subtle px-3 py-2 text-sm text-warning">
           {parseWarning} Fill in the details below manually.
@@ -112,25 +113,25 @@ export default function BetConfirmForm({
       )}
       {lowConfidence && (
         <p className="rounded-lg bg-warning-subtle px-3 py-2 text-sm text-warning">
-          Low confidence read — please double-check every field below.
+          Low confidence read. Please double-check every field below.
         </p>
       )}
 
       <Field label="Bet type">
-        <select
+        <PlainSelect
           value={values.betType}
           onChange={(e) => update("betType", e.target.value as BetType)}
-          className={inputClass}
+          className="w-full text-base"
         >
           {BET_TYPES.map((t) => (
             <option key={t} value={t}>
               {BET_TYPE_LABELS[t]}
             </option>
           ))}
-        </select>
+        </PlainSelect>
       </Field>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-5">
         <Field label="Home team">
           <input
             value={values.homeTeam}
@@ -159,7 +160,7 @@ export default function BetConfirmForm({
         />
       </Field>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-5">
         <Field label="Odds">
           <input
             type="text"
@@ -205,7 +206,7 @@ export default function BetConfirmForm({
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 rounded-xl border border-border px-4 py-3 text-sm font-medium transition hover:bg-surface-secondary"
+            className="flex-1 rounded-lg border border-faint px-4 py-3 text-sm font-medium transition hover:bg-surface-secondary"
           >
             Cancel
           </button>
@@ -213,7 +214,7 @@ export default function BetConfirmForm({
         <button
           type="submit"
           disabled={submitting}
-          className="flex-1 rounded-xl bg-brand px-4 py-3 text-sm font-medium text-brand-foreground transition hover:bg-brand-strong disabled:opacity-50"
+          className="flex-1 rounded-lg bg-brand px-4 py-3 text-sm font-medium text-brand-foreground transition hover:bg-brand-strong disabled:opacity-50"
         >
           {submitting ? "Saving…" : submitLabel}
         </button>

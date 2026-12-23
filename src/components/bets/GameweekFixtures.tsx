@@ -31,27 +31,25 @@ export default function GameweekFixtures({ fixtures }: { fixtures: Fixture[] }) 
   if (fixtures.length === 0) return null;
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-3">
-      <h2 className="mb-2 text-sm font-semibold text-muted-foreground">
-        This gameweek&apos;s matches
-      </h2>
-      <ul className="flex flex-col divide-y divide-border">
+    <section>
+      <h2 className="mb-2 text-lg font-semibold tracking-tight">Matches</h2>
+      <ul className="lg:grid lg:grid-cols-2 lg:gap-x-12">
         {fixtures.map((fixture) => {
           const status = matchStatus(fixture);
           return (
             <li
               key={fixture.id}
-              className="flex items-center justify-between gap-2 py-2 text-sm"
+              className="flex min-h-11 items-center justify-between gap-3 border-t border-border py-2 text-[0.9375rem]"
             >
-              <span>
+              <span className="min-w-0 font-medium">
                 {fixture.homeTeam} <span className="text-muted-foreground">v</span>{" "}
                 {fixture.awayTeam}
               </span>
               <span
                 className={
                   status.live
-                    ? "flex items-center gap-1 font-semibold text-danger"
-                    : "text-muted-foreground"
+                    ? "flex shrink-0 items-center gap-1 text-sm font-semibold text-danger"
+                    : "shrink-0 text-sm text-muted-foreground"
                 }
               >
                 {status.live && (
@@ -63,6 +61,6 @@ export default function GameweekFixtures({ fixtures }: { fixtures: Fixture[] }) 
           );
         })}
       </ul>
-    </div>
+    </section>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { SummaryResponse, UserProfitCell } from "@/types";
-import { formatMoney, profitClass } from "@/lib/format";
+import type { SummaryResponse } from "@/types";
+import { betReturnText, formatMoney, profitClass } from "@/lib/format";
 import PlainSelect from "./PlainSelect";
 
 export interface BetDetail {
@@ -13,13 +13,6 @@ export interface BetDetail {
   selection: string;
   odds: number;
   potentialReturn: number;
-}
-
-function returnText(cell: UserProfitCell, potentialReturn: number): string {
-  const stake = `£${cell.stake.toFixed(Number.isInteger(cell.stake) ? 0 : 2)} on`;
-  if (cell.profit == null) return `${stake}, could pay £${potentialReturn.toFixed(2)}`;
-  if (cell.return > 0) return `${stake}, paid £${cell.return.toFixed(2)}`;
-  return `${stake}, would have paid £${potentialReturn.toFixed(2)}`;
 }
 
 export default function GameweekSummaryTable({
@@ -73,7 +66,7 @@ export default function GameweekSummaryTable({
                       <p>
                         {bet.homeTeam} v {bet.awayTeam}
                       </p>
-                      <p>{returnText(cell, bet.potentialReturn)}</p>
+                      <p>{betReturnText({ ...cell, potentialReturn: bet.potentialReturn })}</p>
                     </>
                   ) : (
                     <p className={cell.missed ? "text-danger" : ""}>

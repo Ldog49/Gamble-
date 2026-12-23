@@ -21,16 +21,16 @@ export default async function AdminPage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-lg font-semibold">Admin</h1>
+    <div className="flex flex-col gap-9 pt-2">
+      <h1 className="text-xl font-bold tracking-tight">Admin</h1>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold text-muted-foreground">Users</h2>
+      <section>
+        <h2 className="mb-2 text-lg font-semibold tracking-tight">Users</h2>
         <AdminUsersList users={users.map((u) => ({ id: u.id, name: u.name }))} />
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold text-muted-foreground">All bets</h2>
+      <section>
+        <h2 className="mb-2 text-lg font-semibold tracking-tight">All bets</h2>
         <AdminBetsList bets={bets.map(toBetDTO)} />
       </section>
     </div>

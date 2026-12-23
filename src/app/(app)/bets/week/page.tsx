@@ -23,16 +23,16 @@ export default async function WeekPage() {
     : [[], []];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold">
+    <div className="flex flex-col gap-9 pt-2">
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="text-xl font-bold tracking-tight leading-11">
           {gameweek ? `Gameweek ${gameweek}` : "This Week's Bets"}
         </h1>
         <SyncResultsButton />
       </div>
       {gameweek == null ? (
-        <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-          No fixtures synced yet — tap &quot;Sync results&quot; to load the
+        <p className="text-sm text-muted-foreground">
+          No fixtures synced yet. Tap &quot;Sync results&quot; to load the
           Premier League schedule, then upload a bet.
         </p>
       ) : (

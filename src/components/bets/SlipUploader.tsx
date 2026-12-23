@@ -20,18 +20,18 @@ export default function SlipUploader({
   }
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex flex-col gap-5">
       {previewUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- local blob preview, next/image can't load it
         <img
           src={previewUrl}
           alt="Bet slip preview"
-          className="max-h-64 w-full rounded-xl border border-border object-contain"
+          className="max-h-80 w-full object-contain"
         />
       ) : (
-        <div className="flex h-40 w-full items-center justify-center rounded-xl border-2 border-dashed border-border text-sm text-muted-foreground">
-          No photo yet
-        </div>
+        <p className="text-sm text-muted-foreground">
+          Pick a screenshot or photo of your slip and it gets read and saved for you.
+        </p>
       )}
       <input
         ref={inputRef}
@@ -45,7 +45,7 @@ export default function SlipUploader({
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={disabled}
-        className="w-full rounded-xl bg-brand px-4 py-3 text-sm font-medium text-brand-foreground transition hover:bg-brand-strong disabled:opacity-50"
+        className="w-full cursor-pointer rounded-lg bg-brand px-4 py-3 text-sm font-medium text-brand-foreground transition hover:bg-brand-strong disabled:opacity-50"
       >
         {previewUrl ? "Choose a different photo" : "Upload a screenshot or photo"}
       </button>

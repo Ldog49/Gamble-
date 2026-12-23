@@ -75,8 +75,8 @@ export default function LoginPage() {
 
   return (
     <div className="flex flex-1 items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-sm">
-        <h1 className="flex items-center gap-1.5 text-xl font-semibold tracking-tight">
+      <div className="w-full max-w-sm py-6">
+        <h1 className="flex items-center gap-1.5 text-xl font-bold tracking-tight">
           <span aria-hidden className="text-brand-text">
             ⚽
           </span>
@@ -90,13 +90,13 @@ export default function LoginPage() {
           </p>
         )}
 
-        <div className="mt-4 flex flex-col gap-2">
+        <div className="mt-4">
           {users === null && (
-            <p className="text-sm text-muted-foreground">Loading…</p>
+            <p className="pb-4 text-sm text-muted-foreground">Loading…</p>
           )}
           {users?.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              No one&apos;s here yet — add yourself below.
+            <p className="pb-4 text-sm text-muted-foreground">
+              No one&apos;s here yet. Add yourself below.
             </p>
           )}
           {users?.map((user) =>
@@ -107,7 +107,7 @@ export default function LoginPage() {
                   e.preventDefault();
                   pickUser(user, password);
                 }}
-                className="flex items-center gap-2 rounded-xl border border-brand bg-brand-subtle px-3 py-2"
+                className="flex min-h-12 items-center gap-3 border-t border-border"
               >
                 <span className="font-medium">{user.name}</span>
                 <input
@@ -116,12 +116,12 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password"
-                  className="min-w-0 flex-1 rounded-lg border border-border bg-background px-2 py-1.5 text-sm outline-none focus:border-brand"
+                  className="min-w-0 flex-1 min-h-11 rounded-none border-b border-faint bg-transparent text-base outline-none placeholder:text-muted-foreground/70 focus:border-brand-text"
                 />
                 <button
                   type="submit"
                   disabled={busyId !== null || !password}
-                  className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-brand-foreground transition hover:bg-brand-strong disabled:opacity-50"
+                  className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-foreground transition hover:bg-brand-strong disabled:opacity-50"
                 >
                   Go
                 </button>
@@ -131,7 +131,7 @@ export default function LoginPage() {
                 key={user.id}
                 onClick={() => pickUser(user)}
                 disabled={busyId !== null}
-                className="w-full rounded-xl border border-border px-4 py-3 text-left font-medium transition hover:border-brand hover:bg-brand-subtle disabled:opacity-50"
+                className="min-h-12 w-full cursor-pointer border-t border-border text-left font-medium transition hover:text-brand-text focus-visible:outline-2 focus-visible:outline-brand-text disabled:opacity-50"
               >
                 {user.name}
                 {busyId === user.id && (
@@ -142,19 +142,19 @@ export default function LoginPage() {
           )}
         </div>
 
-        <form onSubmit={createUser} className="mt-5 flex gap-2 border-t border-border pt-5">
+        <form onSubmit={createUser} className="flex gap-4 border-t border-border pt-5">
           <input
             type="text"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="Your name"
             maxLength={40}
-            className="flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-brand"
+            className="min-w-0 flex-1 min-h-11 rounded-none border-b border-faint bg-transparent text-base outline-none placeholder:text-muted-foreground/70 focus:border-brand-text"
           />
           <button
             type="submit"
             disabled={busyId !== null || !newName.trim()}
-            className="rounded-xl bg-brand px-4 py-2 text-sm font-medium text-brand-foreground transition hover:bg-brand-strong disabled:opacity-50"
+            className="shrink-0 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-foreground transition hover:bg-brand-strong disabled:opacity-50"
           >
             {busyId === "new" ? "…" : "I'm new"}
           </button>

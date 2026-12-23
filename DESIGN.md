@@ -55,20 +55,20 @@ No display font. Weight and size carry hierarchy, not a second typeface.
   users and matches the "win/loss reads instantly" principle in
   PRODUCT.md.
 - **Buttons**: solid `bg-brand` for primary actions (save bet, upload,
-  sign in), outlined `border-brand text-brand-text` for secondary actions
-  (sync results) — reserves the strongest color for the one action that
+  sign in), outlined `border-faint` for secondary actions
+  (sync results), plain text for the rest (edit, delete) — reserves the strongest color for the one action that
   matters most on a given screen.
-- **Cards/tables**: `bg-surface` on `bg-background`, `border-border`
-  hairlines, `bg-surface-secondary` for header rows — no nested cards. The nav bar is flat
-  `bg-background` with an underlined active tab.
+- **Lists and forms**: every page is flat rows split by `border-border`
+  hairlines, straight on the background, with no cards. Inputs and selects are
+  underlined in `faint`. `bg-surface` is only for things that float, such as
+  the result menu. The nav bar is flat with an underlined active tab.
 - **Season graph** (`SeasonGraph`, hand-drawn SVG): readings sit above the
   plot and update as you drag, never in a tooltip over the lines. One player
   is green above £0 and red below, with everyone else in `faint`. Comparing
   shows up to four players in `--player-1` to `--player-4`, which avoid green
   and red because those mean up and down. That set was checked for
   colour-blind separation, so change it as a set.
-- **Standings and gameweek bets**: open rows with hairlines, not cards. Tap a
-  player for their other stats; several can be open at once.
+- **Standings**: tap a player for their other stats; several can be open at once.
 
 ## Motion
 

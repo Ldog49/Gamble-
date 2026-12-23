@@ -4,7 +4,7 @@ import { useState } from "react";
 import { BET_TYPE_LABELS, type BetDTO } from "@/types";
 import BetConfirmForm, { type BetFormValues } from "@/components/bets/BetConfirmForm";
 import ResultBadge from "@/components/bets/ResultBadge";
-import { formatMoney, profitClass } from "@/lib/format";
+import { betReturnText, formatMoney, profitClass } from "@/lib/format";
 
 function betFormValuesFromBet(bet: BetDTO): BetFormValues {
   return {
@@ -86,19 +86,17 @@ export default function AdminBetsList({ bets: initialBets }: { bets: BetDTO[] })
 
   if (bets.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-        No bets yet.
-      </p>
+      <p className="text-sm text-muted-foreground">No bets yet.</p>
     );
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="lg:grid lg:grid-cols-2 lg:gap-x-12">
       {error && (
-        <p className="rounded-lg bg-danger-subtle px-3 py-2 text-sm text-danger">{error}</p>
+        <p className="mb-3 rounded-lg bg-danger-subtle px-3 py-2 text-sm text-danger lg:col-span-2">{error}</p>
       )}
       {bets.map((bet) => (
-        <div key={bet.id} className="rounded-xl border border-border bg-surface p-3">
+        <div key={bet.id} className="border-t border-border py-3">
           {editingId === bet.id ? (
             <BetConfirmForm
               initialValues={betFormValuesFromBet(bet)}
@@ -109,32 +107,38 @@ export default function AdminBetsList({ bets: initialBets }: { bets: BetDTO[] })
             />
           ) : (
             <>
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="text-xs text-muted-foreground">
-                    GW {bet.gameweek ?? "—"} · {bet.userName}
-                  </div>
-                  <div className="font-medium">
-                    {bet.homeTeam} v {bet.awayTeam}
-                  </div>
+              <div className="flex justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-semibold">
+                    {bet.userName}{" "}
+                    <span className="text-sm font-normal text-muted-foreground">
+                      {bet.gameweek == null ? "no gameweek" : `GW ${bet.gameweek}`}
+                    </span>
+                  </p>
                   <div className="text-sm text-muted-foreground">
-                    {bet.selection} · {BET_TYPE_LABELS[bet.betType]}
+                    <p>
+                      {bet.selection} at {bet.odds.toFixed(2)}
+                      {bet.betType !== "MATCH_RESULT" && ` (${BET_TYPE_LABELS[bet.betType]})`}
+                    </p>
+                    <p>
+                      {bet.homeTeam} v {bet.awayTeam}
+                    </p>
+                    <p>{betReturnText(bet)}</p>
                   </div>
                 </div>
-                <ResultBadge bet={bet} onChanged={handleBetUpdated} />
+                <div className="flex shrink-0 flex-col items-end gap-1.5 tabular-nums">
+                  <ResultBadge bet={bet} onChanged={handleBetUpdated} />
+                  {bet.profit != null && (
+                    <p className={`font-semibold ${profitClass(bet.profit)}`}>
+                      {formatMoney(bet.profit)}
+                    </p>
+                  )}
+                </div>
               </div>
-              <div className="mt-2 flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">
-                  Odds {bet.odds.toFixed(2)} · Stake £{bet.stake.toFixed(2)}
-                </span>
-                <span className={`font-medium ${profitClass(bet.profit)}`}>
-                  {formatMoney(bet.profit)}
-                </span>
-              </div>
-              <div className="mt-3 flex gap-2">
+              <div className="-mb-2 flex gap-5">
                 <button
                   onClick={() => setEditingId(bet.id)}
-                  className="flex-1 rounded-lg border border-border px-3 py-1.5 text-sm font-medium transition hover:bg-surface-secondary"
+                  className="min-h-11 cursor-pointer pr-1 text-sm font-medium text-muted-foreground transition hover:text-foreground"
                 >
                   Edit
                 </button>
@@ -143,13 +147,13 @@ export default function AdminBetsList({ bets: initialBets }: { bets: BetDTO[] })
                     <button
                       onClick={() => handleDelete(bet.id)}
                       disabled={savingId === bet.id}
-                      className="flex-1 rounded-lg border border-danger/40 bg-danger-subtle px-3 py-1.5 text-sm font-medium text-danger disabled:opacity-50"
+                      className="min-h-11 cursor-pointer rounded-lg bg-danger-subtle px-3.5 text-sm font-medium text-danger disabled:opacity-50"
                     >
                       Confirm delete
                     </button>
                     <button
                       onClick={() => setConfirmingDeleteId(null)}
-                      className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium"
+                      className="min-h-11 cursor-pointer px-1 text-sm font-medium text-muted-foreground transition hover:text-foreground"
                     >
                       Cancel
                     </button>
@@ -157,7 +161,7 @@ export default function AdminBetsList({ bets: initialBets }: { bets: BetDTO[] })
                 ) : (
                   <button
                     onClick={() => setConfirmingDeleteId(bet.id)}
-                    className="rounded-lg border border-danger/40 px-3 py-1.5 text-sm font-medium text-danger transition hover:bg-danger-subtle"
+                    className="min-h-11 cursor-pointer px-1 text-sm font-medium text-danger transition hover:underline underline-offset-4"
                   >
                     Delete
                   </button>
