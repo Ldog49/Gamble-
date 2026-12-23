@@ -9,13 +9,17 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  let user;
   try {
-    await requireCurrentUser();
+    user = await requireCurrentUser();
   } catch (err) {
     if (err instanceof SessionRequiredError) {
       return NextResponse.json({ error: "Not logged in" }, { status: 401 });
     }
     throw err;
+  }
+  if (!isAdminUser(user.name)) {
+    return NextResponse.json({ error: "Not allowed" }, { status: 403 });
   }
 
   const { id } = await params;

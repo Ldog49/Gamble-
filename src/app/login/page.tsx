@@ -64,6 +64,12 @@ export default function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name }),
       });
+      if (res.status === 403) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error ?? "You can't use that name.");
+        setBusyId(null);
+        return;
+      }
       if (!res.ok) throw new Error("Could not create user");
       router.push("/bets/week");
       router.refresh();

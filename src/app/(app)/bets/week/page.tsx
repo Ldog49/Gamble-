@@ -1,12 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { toBetDTO } from "@/lib/serialize";
+import { getCurrentUser } from "@/lib/session";
+import { isAdminUser } from "@/lib/admin";
 import { getCurrentGameweek } from "@/lib/footballData/gameweek";
 import WeekTable from "@/components/bets/WeekTable";
 import SyncResultsButton from "@/components/bets/SyncResultsButton";
 import GameweekFixtures from "@/components/bets/GameweekFixtures";
 
 export default async function WeekPage() {
-  const gameweek = await getCurrentGameweek();
+  const [user, gameweek] = await Promise.all([getCurrentUser(), getCurrentGameweek()]);
 
   const [bets, fixtures] = gameweek
     ? await Promise.all([
@@ -38,7 +40,10 @@ export default async function WeekPage() {
       ) : (
         <>
           <GameweekFixtures fixtures={fixtures} />
-          <WeekTable bets={bets.map(toBetDTO)} />
+          <WeekTable
+            bets={bets.map(toBetDTO)}
+            canEdit={user != null && isAdminUser(user.name)}
+          />
         </>
       )}
     </div>

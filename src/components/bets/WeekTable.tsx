@@ -5,7 +5,14 @@ import { BET_TYPE_LABELS, type BetDTO } from "@/types";
 import { betReturnText, formatMoney, profitClass } from "@/lib/format";
 import ResultBadge from "./ResultBadge";
 
-export default function WeekTable({ bets: initialBets }: { bets: BetDTO[] }) {
+export default function WeekTable({
+  bets: initialBets,
+  canEdit,
+}: {
+  bets: BetDTO[];
+  /** Only the admin can change results. */
+  canEdit: boolean;
+}) {
   const [bets, setBets] = useState(initialBets);
 
   function handleBetUpdated(updated: BetDTO) {
@@ -37,7 +44,7 @@ export default function WeekTable({ bets: initialBets }: { bets: BetDTO[] }) {
                 </div>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1.5 tabular-nums">
-                <ResultBadge bet={bet} onChanged={handleBetUpdated} />
+                <ResultBadge bet={bet} onChanged={canEdit ? handleBetUpdated : undefined} />
                 {bet.profit != null && (
                   <p className={`font-semibold ${profitClass(bet.profit)}`}>
                     {formatMoney(bet.profit)}

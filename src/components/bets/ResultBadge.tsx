@@ -59,12 +59,28 @@ function StatusIcon({ status }: { status: BetStatus }) {
   }
 }
 
+const BADGE_CLASS =
+  "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap";
+
+function BadgeContent({ bet }: { bet: BetDTO }) {
+  return (
+    <>
+      <StatusIcon status={bet.status} />
+      {BET_STATUS_LABELS[bet.status]}
+      {bet.manualOverride && (
+        <span aria-hidden className="ml-0.5 size-1.5 rounded-full bg-current opacity-60" />
+      )}
+    </>
+  );
+}
+
 export default function ResultBadge({
   bet,
   onChanged,
 }: {
   bet: BetDTO;
-  onChanged: (bet: BetDTO) => void;
+  /** Pass this only for the admin. Without it the result can't be changed. */
+  onChanged?: (bet: BetDTO) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -81,11 +97,22 @@ export default function ResultBadge({
       });
       if (res.ok) {
         const updated = (await res.json()) as BetDTO;
-        onChanged(updated);
+        onChanged?.(updated);
       }
     } finally {
       setSaving(false);
     }
+  }
+
+  if (!onChanged) {
+    return (
+      <span
+        title={bet.manualOverride ? "Set manually" : undefined}
+        className={`${BADGE_CLASS} ${STATUS_STYLES[bet.status]}`}
+      >
+        <BadgeContent bet={bet} />
+      </span>
+    );
   }
 
   return (
@@ -94,13 +121,9 @@ export default function ResultBadge({
         onClick={() => setOpen((v) => !v)}
         disabled={saving}
         title={bet.manualOverride ? "Set manually" : undefined}
-        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition disabled:opacity-60 ${STATUS_STYLES[bet.status]}`}
+        className={`${BADGE_CLASS} transition disabled:opacity-60 ${STATUS_STYLES[bet.status]}`}
       >
-        <StatusIcon status={bet.status} />
-        {BET_STATUS_LABELS[bet.status]}
-        {bet.manualOverride && (
-          <span aria-hidden className="ml-0.5 size-1.5 rounded-full bg-current opacity-60" />
-        )}
+        <BadgeContent bet={bet} />
       </button>
       {open && (
         <>

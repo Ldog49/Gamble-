@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { setSessionUser } from "@/lib/session";
+import { isAdminUser } from "@/lib/admin";
 import { CreateUserSchema } from "@/lib/validation/betSchemas";
 
 export async function GET() {
@@ -15,6 +16,15 @@ export async function POST(request: Request) {
   const parsed = CreateUserSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.message }, { status: 400 });
+  }
+
+  // This route never asks for a password, so it can't be a way into the admin
+  // account (or a look-alike of it, since the admin check ignores case).
+  if (isAdminUser(parsed.data.name)) {
+    return NextResponse.json(
+      { error: "That name's taken. Pick it from the list instead." },
+      { status: 403 }
+    );
   }
 
   const user = await prisma.user.upsert({
