@@ -17,7 +17,7 @@ usable as ordinary utility classes (`bg-brand`, `text-muted-foreground`,
 
 | Token | Role | Light | Dark |
 |---|---|---|---|
-| `background` | Page background | `oklch(98.5% 0.004 150)` | `oklch(15% 0.014 152)` |
+| `background` | Page background | `oklch(98.5% 0.004 150)` | `oklch(17% 0.024 153)` |
 | `foreground` | Body text | `oklch(19% 0.012 150)` | `oklch(95% 0.006 150)` |
 | `surface` | Cards, table rows | `oklch(100% 0 0)` | `oklch(18.5% 0.011 150)` |
 | `surface-secondary` | Table headers | `oklch(96.5% 0.008 150)` | `oklch(22% 0.013 150)` |
@@ -37,9 +37,8 @@ the same idea in this app. `danger` is a warm red (hue 25), `warning` an
 amber (hue 70-75), `info` a cool blue (hue 235-240), each tuned to the same
 lightness/chroma relationship as brand across themes.
 
-In dark mode, faint pitch markings sit behind every page on a black to dark
-green gradient (`body::before` in `globals.css`): `public/pitch.svg` for tall
-screens, `public/pitch-wide.svg` for wide ones. Keep the lines faint, since
+In dark mode, soft mown grass stripes in two dark greens sit behind every page
+(`body::before` in `globals.css`). Keep the two greens close together, since
 text and the season graph sit directly on top. Light mode stays plain.
 
 ## Typography

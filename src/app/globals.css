@@ -66,11 +66,11 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(15% 0.014 152);
+    --background: oklch(17% 0.024 153);
     --foreground: oklch(95% 0.006 150);
     --surface: oklch(18.5% 0.011 150);
     --surface-secondary: oklch(22% 0.013 150);
-    /* See-through, so they hold up on both the pitch background and cards */
+    /* See-through, so they hold up on both the striped background and cards */
     --border: oklch(95% 0.02 150 / 0.11);
     --muted-foreground: oklch(75% 0.018 150);
     --faint: oklch(95% 0.02 150 / 0.27);
@@ -108,26 +108,23 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Faint pitch markings behind every page, dark mode only. A fixed layer rather
-   than background-attachment: fixed, which iOS Safari ignores; lvh stops it
-   jumping when the phone's address bar hides. */
+/* Mown grass stripes behind every page, dark mode only, fading in below the
+   nav bar. A fixed layer rather than background-attachment: fixed, which iOS
+   Safari ignores; lvh stops it jumping when the phone's address bar hides. */
 @media (prefers-color-scheme: dark) {
   body::before {
+    --stripe: max(62.5px, 8vw);
     content: "";
     position: fixed;
     z-index: -1;
     inset: 0 0 auto;
     height: 100lvh;
     background:
-      url("/pitch.svg") center / cover no-repeat,
-      linear-gradient(180deg, oklch(15% 0.014 152) 10%, oklch(22% 0.042 153));
-  }
-
-  @media (min-aspect-ratio: 1) {
-    body::before {
-      background-image:
-        url("/pitch-wide.svg"),
-        linear-gradient(180deg, oklch(15% 0.014 152) 10%, oklch(22% 0.042 153));
-    }
+      linear-gradient(180deg, var(--background) 60px, transparent 40%),
+      repeating-linear-gradient(
+        90deg,
+        oklch(18.5% 0.03 153) 0 var(--stripe),
+        oklch(22.5% 0.042 153) 0 calc(var(--stripe) * 2)
+      );
   }
 }
